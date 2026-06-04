@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Perfect Chocolate Chip Cookie · An Experiment</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,900;1,9..144,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#FBF1DD; --paper-2:#FFF9EE; --ink:#3B2A1A; --ink-soft:#75614C;
+    --cocoa:#6B3F22; --caramel:#E3A04B; --caramel-deep:#C8772B; --chip:#3F2410;
+    --cherry:#D6514E; --line:#E6D4B4; --grid:rgba(120,80,45,0.08);
+    --tape:rgba(228,190,108,0.5); --shadow:0 10px 28px rgba(80,50,20,0.16);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:"Nunito Sans",system-ui,sans-serif; color:var(--ink);
+    background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px; line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:32px 20px 80px;}
+  h1,h2,h3{font-family:"Fraunces",Georgia,serif; line-height:1.1; margin:0;}
+
+  /* header */
+  header{text-align:center; padding:14px 0 4px;}
+  .tag{display:inline-block; font-family:"Caveat",cursive; font-size:1.5rem; color:var(--cocoa); transform:rotate(-3deg); margin-bottom:6px;}
+  header h1{font-weight:900; font-size:clamp(2.3rem,7vw,3.9rem); color:var(--ink); letter-spacing:-0.5px;}
+  header h1 .em{color:var(--caramel-deep); font-style:italic;}
+  .sub{margin:10px auto 0; font-size:1.05rem; color:var(--ink-soft); max-width:520px;}
+  .byline{margin-top:14px; font-family:"Caveat",cursive; font-size:1.6rem; color:var(--cherry); transform:rotate(-1.5deg);}
+
+  /* section bits */
+  section{margin-top:46px;}
+  .kicker{font-family:"Caveat",cursive; font-size:1.5rem; color:var(--cherry); transform:rotate(-2deg); display:inline-block; margin-bottom:2px;}
+  section > h2{font-size:clamp(1.6rem,4.5vw,2.1rem); color:var(--cocoa); margin-bottom:6px;}
+  .recipe-note{font-family:"Caveat",cursive; font-size:1.25rem; color:var(--cocoa); margin:0 0 18px;}
+  .yield{display:inline-block; font-weight:800; color:var(--cocoa); background:rgba(227,160,75,.22); border:1.5px solid var(--caramel); border-radius:20px; padding:5px 14px; font-size:.9rem; margin:0 0 12px;}
+
+  /* ============ RECIPE STEPS (text + little widget beside) ============ */
+  .recipe-step{
+    display:flex; gap:20px; align-items:center; background:var(--paper-2);
+    border:1.5px solid var(--line); border-radius:16px; padding:18px 20px;
+    box-shadow:var(--shadow); margin-bottom:16px;
+  }
+  .recipe-step:nth-child(even){flex-direction:row-reverse;}
+  .step-text{flex:1 1 auto; min-width:0;}
+  .step-widget{flex:0 0 auto;}
+  .snum{
+    font-family:"Fraunces",serif; font-weight:900; font-size:1.45rem; color:#fff;
+    background:var(--caramel-deep); width:34px; height:34px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; margin-bottom:8px;
+  }
+  .step-text h3{font-size:1.25rem; color:var(--cocoa); margin:0 0 6px;}
+  .step-text p{margin:0; color:var(--ink); font-size:.97rem;}
+  .amt{font-weight:800; color:var(--cocoa); background:linear-gradient(180deg,transparent 52%,rgba(227,160,75,.5) 52%); padding:0 3px; border-radius:2px; white-space:nowrap;}
+  .ing{margin:10px 0 0; padding-left:18px; color:var(--ink-soft); font-size:.9rem; columns:2; column-gap:22px;}
+  .ing li{margin:2px 0;}
+  @media(max-width:640px){
+    .recipe-step, .recipe-step:nth-child(even){flex-direction:column; align-items:stretch;}
+    .ing{columns:1;}
+  }
+
+  /* widget shell */
+  .ws{
+    width:200px; background:rgba(255,246,228,.6); border:1.5px dashed var(--caramel);
+    border-radius:14px; padding:10px 8px 8px; display:flex; flex-direction:column;
+    align-items:center; gap:8px;
+  }
+  @media(max-width:640px){.ws{width:100%; max-width:280px; margin:4px auto 0;}}
+  .w-hint{font-family:"Caveat",cursive; font-size:1.05rem; color:var(--caramel-deep); min-height:1.2em; text-align:center;}
+  .w-items{display:flex; gap:5px; flex-wrap:wrap; justify-content:center;}
+  .w-target{position:relative; display:flex; align-items:flex-end; justify-content:center; gap:14px; margin-bottom:22px; flex-wrap:wrap;}
+  .w-target:empty{margin:0;}
+  .w-msg{display:none; align-items:center; gap:8px;}
+  .w-msg.show{display:flex;}
+  .w-again{border:none; background:var(--cocoa); color:#fff7e9; border-radius:20px; padding:4px 13px; font-family:"Nunito Sans",sans-serif; font-weight:800; font-size:.72rem; cursor:pointer;}
+  .w-again:hover{background:var(--caramel-deep);}
+
+  /* ingredient chip */
+  .chip-item{
+    display:flex; flex-direction:column; align-items:center; gap:2px; width:54px;
+    background:var(--paper-2); border:1.5px solid var(--line); border-radius:11px;
+    padding:6px 3px 5px; cursor:grab; touch-action:none; user-select:none;
+    box-shadow:0 3px 7px rgba(80,50,20,.12); transition:transform .15s,box-shadow .15s,opacity .25s;
+  }
+  .chip-item:hover{transform:translateY(-2px);}
+  .chip-item.tap{cursor:pointer;}
+  .chip-item .emoji{font-size:1.35rem; line-height:1;}
+  .chip-item .nm{font-size:.52rem; font-weight:800; color:var(--ink-soft); text-transform:uppercase; text-align:center; line-height:1.05;}
+  .chip-item.collected{animation:pop .35s ease forwards;}
+  @keyframes pop{40%{transform:scale(1.25) rotate(6deg);}100%{transform:scale(0); opacity:0;}}
+  .chip-item.dragging{box-shadow:0 12px 20px rgba(80,50,20,.3);}
+
+  /* bowl */
+  .bowl{position:relative; width:88px; height:52px; flex:0 0 auto; transition:transform .2s;}
+  .bowl .body{position:absolute; bottom:0; left:0; right:0; height:46px; background:linear-gradient(#ead4b1,#cbb086); border-radius:0 0 46px 46px/0 0 40px 40px; box-shadow:inset 0 -6px 11px rgba(150,110,55,.35),0 6px 11px rgba(120,80,30,.22); overflow:hidden;}
+  .bowl .contents{position:absolute; bottom:6px; left:15%; right:15%; height:0; border-radius:50%/40%; background:#e7cf9c; transition:height .35s ease,background .45s ease;}
+  .bowl .chips-in{position:absolute; bottom:6px; left:15%; right:15%; height:0; overflow:hidden;}
+  .bowl .chips-in i{position:absolute; width:5px; height:4px; background:#3a2110; border-radius:46% 54% 50% 50%;}
+  .bowl .rim{position:absolute; top:0; left:-4px; right:-4px; height:14px; background:linear-gradient(#f3e1c2,#d8bd94); border-radius:50%; box-shadow:inset 0 2px 4px rgba(255,250,235,.6); transition:box-shadow .2s;}
+  .bowl .blabel{position:absolute; bottom:-19px; left:-10px; right:-10px; text-align:center; font-family:"Caveat",cursive; font-size:1rem; color:var(--cocoa);}
+  .bowl.drop-ready .rim{box-shadow:0 0 0 3px var(--caramel),inset 0 2px 4px rgba(255,250,235,.6);}
+  .bowl.wobble{animation:wob .45s ease;}
+  @keyframes wob{25%{transform:rotate(-4deg);}75%{transform:rotate(4deg);}}
+  .bowl.item{width:64px; height:42px; cursor:grab; touch-action:none; user-select:none;}
+  .bowl.item .body{height:36px;}
+
+  /* tray */
+  .tray{position:relative; width:130px; height:46px; flex:0 0 auto; transition:transform .2s;}
+  .tray .sheet{position:absolute; inset:0; background:linear-gradient(#cfc8ba,#aaa394); border-radius:9px; box-shadow:0 6px 11px rgba(80,60,30,.22);}
+  .tray .paper{position:absolute; inset:6px 8px; background:repeating-linear-gradient(90deg,#fbf3e0,#fbf3e0 8px,#f3e8ce 8px,#f3e8ce 16px); border-radius:5px;}
+  .tray .blob{position:absolute; bottom:9px; width:19px; height:14px; border-radius:50%; background:radial-gradient(circle at 38% 30%,#ecd4a6,#d8b97e); box-shadow:0 2px 3px rgba(120,80,30,.3); animation:plop .3s ease;}
+  @keyframes plop{from{transform:scale(0);}to{transform:scale(1);}}
+  .tray .blabel{position:absolute; bottom:-19px; left:0; right:0; text-align:center; font-family:"Caveat",cursive; font-size:1rem; color:var(--cocoa);}
+  .tray.drop-ready .sheet{box-shadow:0 0 0 3px var(--caramel),0 6px 11px rgba(80,60,30,.22);}
+
+  /* dough cookie */
+  .dough{position:relative; width:50px; height:50px; border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#f1dfb8,#e4cb90 58%,#d4b572);
+    box-shadow:inset -5px -6px 11px rgba(150,110,50,.35),inset 4px 5px 9px rgba(255,250,235,.6),0 5px 9px rgba(120,80,30,.25);
+    cursor:grab; touch-action:none; user-select:none; flex:0 0 auto;
+    transition:background .6s ease,transform .55s ease,box-shadow .5s;}
+  .dough .chip{position:absolute; background:radial-gradient(circle at 35% 30%,#5a3318,#2e1809); border-radius:46% 54% 50% 50%; box-shadow:0 1px 1px rgba(0,0,0,.3);}
+  .dough .c1{width:8px;height:7px;top:20%;left:24%;}.dough .c2{width:7px;height:7px;top:48%;left:54%;}
+  .dough .c3{width:6px;height:5px;top:64%;left:24%;}.dough .c4{width:6px;height:6px;top:24%;left:58%;}
+  .dough .c5{width:5px;height:5px;top:46%;left:30%;}.dough .c6{width:6px;height:5px;top:70%;left:52%;}
+  .dough.bake-1{background:radial-gradient(circle at 38% 32%,#ecd09a,#dcb368 60%,#c89a4e);}
+  .dough.bake-2{background:radial-gradient(circle at 38% 32%,#e3b46e,#cf9648 58%,#b07a30); transform:scale(1.05);}
+  .dough.bake-3{background:radial-gradient(circle at 38% 32%,#d8a85a,#c2863a 54%,#9c5e22 88%); transform:scale(1.1);}
+  .dough.bake-2 .chip,.dough.bake-3 .chip{background:radial-gradient(circle at 35% 28%,#6b3d1c,#1f0e04);}
+  .dough.in-oven{position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); cursor:default; z-index:3;}
+  .dough.in-oven.bake-2{transform:translate(-50%,-50%) scale(1.05);}
+  .dough.in-oven.bake-3{transform:translate(-50%,-50%) scale(1.1);}
+  .dough.dragging{box-shadow:0 14px 22px rgba(80,50,20,.32);}
+
+  /* oven */
+  .oven{position:relative; width:104px; height:120px; border-radius:14px; background:linear-gradient(160deg,#8a5a36,#6b3f22); cursor:pointer; box-shadow:0 10px 18px rgba(80,45,15,.3),inset 0 2px 0 rgba(255,235,200,.25); padding:9px; flex:0 0 auto;}
+  .oven .panel{display:flex; justify-content:center; gap:14px; align-items:center; height:16px; margin-bottom:5px;}
+  .knob{width:11px;height:11px;border-radius:50%; background:radial-gradient(circle at 35% 30%,#f4e2c2,#c79a5e); box-shadow:0 1px 2px rgba(0,0,0,.4); position:relative;}
+  .knob::after{content:""; position:absolute; width:2px;height:5px; background:#5a3a1c; left:50%; top:1px; transform:translateX(-50%); border-radius:2px;}
+  .handle{height:5px; border-radius:4px; background:linear-gradient(#f0dcb8,#c89a5e); box-shadow:0 1px 2px rgba(0,0,0,.35); margin:0 4px 6px;}
+  .oven-window{position:relative; height:74px; border-radius:10px; overflow:hidden; background:radial-gradient(circle at 50% 60%,#4a3320,#2a1c10); border:3px solid #4a2e18; box-shadow:inset 0 0 12px rgba(0,0,0,.6); transition:box-shadow .3s;}
+  .oven.drop-ready .oven-window{box-shadow:inset 0 0 0 3px var(--caramel),inset 0 0 12px rgba(0,0,0,.6);}
+  .glow{position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 78%,rgba(255,160,60,.85),rgba(255,110,30,.25) 55%,transparent 75%); transition:opacity .5s;}
+  .oven.heat-1 .glow{opacity:.45;} .oven.heat-2 .glow{opacity:.75;} .oven.heat-3 .glow{opacity:1;}
+  .heatlines{position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s;}
+  .oven.heating .heatlines{opacity:.6;}
+  .heatlines span{position:absolute; bottom:6px; width:3px; height:22px; background:linear-gradient(transparent,rgba(255,200,140,.8)); border-radius:3px; filter:blur(1px); animation:rise 1.4s ease-in-out infinite;}
+  .heatlines span:nth-child(1){left:30%;} .heatlines span:nth-child(2){left:50%; animation-delay:.4s;} .heatlines span:nth-child(3){left:70%; animation-delay:.8s;}
+  @keyframes rise{0%{transform:translateY(0) scaleY(.6); opacity:0;}40%{opacity:.8;}100%{transform:translateY(-18px) scaleY(1.1); opacity:0;}}
+  .steam{position:absolute; top:-18px; left:50%; transform:translateX(-50%); display:flex; gap:7px; opacity:0; transition:opacity .5s;}
+  .oven.done .steam{opacity:1;}
+  .steam span{width:7px;height:7px;border-radius:50%; background:rgba(255,255,255,.55); animation:puff 2s ease-in-out infinite;}
+  .steam span:nth-child(2){animation-delay:.6s;} .steam span:nth-child(3){animation-delay:1.2s;}
+  @keyframes puff{0%{transform:translateY(5px) scale(.7); opacity:0;}30%{opacity:.7;}100%{transform:translateY(-16px) scale(1.3); opacity:0;}}
+  .ovlabel{position:absolute; bottom:-19px; left:0; right:0; text-align:center; font-family:"Caveat",cursive; font-size:1rem; color:var(--cocoa);}
+
+  /* ============ experiment cards ============ */
+  .card{position:relative; background:var(--paper-2); border:1.5px solid var(--line); border-radius:14px; padding:22px; box-shadow:var(--shadow); margin-bottom:18px;}
+  .card.tape::before{content:""; position:absolute; top:-12px; left:50%; transform:translateX(-50%) rotate(-2deg); width:120px; height:26px; background:var(--tape); border-radius:3px; box-shadow:0 2px 4px rgba(0,0,0,.08);}
+  .card p{margin:0 0 10px;} .card p:last-child{margin-bottom:0;}
+  .hyp{background:linear-gradient(180deg,#fff6e2,#fdeccb); border:2px dashed var(--caramel-deep);}
+  .hyp .label{font-family:"Caveat",cursive; font-size:1.4rem; color:var(--caramel-deep);}
+  .hyp strong{color:var(--cocoa);}
+  .batches{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px;}
+  .batch{background:var(--paper-2); border:1.5px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--shadow); position:relative; transition:transform .18s;}
+  .batch:hover{transform:translateY(-3px) rotate(-.5deg);}
+  .batch .num{font-family:"Fraunces",serif; font-weight:900; font-size:2.2rem; color:var(--caramel); line-height:1;}
+  .batch.control .num{color:var(--cherry);}
+  .batch h3{font-size:1.1rem; color:var(--cocoa); margin:4px 0 6px;}
+  .batch .chill{font-weight:800; color:var(--ink);}
+  .batch small{color:var(--ink-soft);}
+  .pill{display:inline-block; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; background:var(--cherry); color:#fff; padding:3px 8px; border-radius:20px; position:absolute; top:-10px; right:12px;}
+  .note{font-family:"Caveat",cursive; font-size:1.35rem; color:var(--cocoa); text-align:center; margin:14px 0 0; transform:rotate(-1deg);}
+  .measure-list{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;}
+  .measure-list li{background:var(--paper-2); border:1.5px solid var(--line); border-radius:10px; padding:11px 14px; display:flex; gap:10px; align-items:flex-start;}
+  .measure-list .dot{flex:0 0 auto; width:11px;height:11px;border-radius:50%; background:var(--caramel); margin-top:6px;}
+  .measure-list b{color:var(--cocoa);} .measure-list small{color:var(--ink-soft); display:block;}
+  .tools{margin-top:16px; font-size:.95rem; color:var(--ink-soft);} .tools b{color:var(--cocoa);}
+  .table-scroll{overflow-x:auto; border-radius:12px; box-shadow:var(--shadow);}
+  table{border-collapse:collapse; width:100%; min-width:520px; background:var(--paper-2);}
+  th,td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); font-size:.9rem;}
+  thead th{background:var(--cocoa); color:#fff6e6; font-weight:800; border-bottom:none;}
+  tbody td:first-child{font-weight:800; color:var(--cocoa);} .empty{color:#c9b693;}
+  .results{background:linear-gradient(180deg,#fff6e2,#f6e3c0); border:2px solid var(--cocoa); text-align:center; padding:30px 24px;}
+  .results h2{margin-bottom:8px;}
+  .soon{font-family:"Caveat",cursive; font-size:2rem; color:var(--cherry); transform:rotate(-2deg); display:inline-block;}
+  footer{text-align:center; margin-top:52px; color:var(--ink-soft); font-size:.9rem;}
+  footer .big{font-family:"Caveat",cursive; font-size:1.5rem; color:var(--cocoa); display:block; margin-bottom:4px; transform:rotate(-1deg);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="tag">Lab Notebook · Experiment #1</span>
+    <h1>The Perfect<br><span class="em">Chocolate Chip</span> Cookie</h1>
+    <p class="sub">Most people just follow the recipe. I'm treating my cookies like a real science experiment to find out what actually makes the BEST one.</p>
+    <!-- EDIT THIS: your name -->
+    <div class="byline">by Pascale</div>
+  </header>
+
+  <!-- ============ THE RECIPE (each step has a little widget beside it) ============ -->
+  <section>
+    <span class="kicker">the recipe</span>
+    <h2>Classic Chocolate Chip Cookies</h2>
+    <p class="yield">Makes about 2 dozen cookies &middot; 375&deg;F &middot; 9 to 11 min</p>
+    <p class="recipe-note">Follow the steps below. The little doodads beside each one are just for fun, play with them or ignore them.</p>
+
+    <div class="steps">
+
+      <div class="recipe-step">
+        <div class="step-text">
+          <span class="snum">1</span>
+          <h3>Get everything ready</h3>
+          <p>Heat your oven to 375&deg;F (190&deg;C) and line a tray with parchment paper. Measure out everything:</p>
+          <ul class="ing">
+            <li>1 cup butter (soft)</li><li>&frac34; cup white sugar</li>
+            <li>&frac12; cup brown sugar</li><li>3 eggs</li>
+            <li>2 tsp vanilla</li><li>2&frac14; cups flour</li>
+            <li>1 tsp baking soda</li><li>&frac34; tsp salt</li>
+            <li>2 cups chocolate chips</li>
+          </ul>
+        </div>
+        <div class="step-widget"><div class="ws" id="w1"></div></div>
+      </div>
+
+      <div class="recipe-step">
+        <div class="step-text">
+          <span class="snum">2</span>
+          <h3>Make the wet mix</h3>
+          <p>Beat <span class="amt">1 cup</span> soft butter with <span class="amt">&frac34; cup</span> white sugar and <span class="amt">&frac12; cup</span> brown sugar until light and fluffy. Then beat in <span class="amt">3 eggs</span> and <span class="amt">2 tsp</span> vanilla until it's smooth.</p>
+        </div>
+        <div class="step-widget"><div class="ws" id="w2"></div></div>
+      </div>
+
+      <div class="recipe-step">
+        <div class="step-text">
+          <span class="snum">3</span>
+          <h3>Mix the dry stuff</h3>
+          <p>In a separate bowl, whisk together <span class="amt">2&frac14; cups</span> flour, <span class="amt">1 tsp</span> baking soda, and <span class="amt">&frac34; tsp</span> salt so it's evenly mixed.</p>
+        </div>
+        <div class="step-widget"><div class="ws" id="w3"></div></div>
+      </div>
+
+      <div class="recipe-step">
+        <div class="step-text">
+          <span class="snum">4</span>
+          <h3>Combine, then add the chips</h3>
+          <p>Slowly stir the dry bowl into the wet bowl until it forms a dough. Then fold in <span class="amt">2 cups</span> chocolate chips.</p>
+        </div>
+        <div class="step-widget"><div class="ws" id="w4"></div></div>
+      </div>
+
+      <div class="recipe-step">
+        <div class="step-text">
+          <span class="snum">5</span>
+          <h3>Scoop onto the tray</h3>
+          <p>Drop rounded spoonfuls of dough onto the lined tray, leaving plenty of space between each one so they can spread.</p>
+        </div>
+        <div class="step-widget"><div class="ws" id="w5"></div></div>
+      </div>
+
+      <div class="recipe-step">
+        <div class="step-text">
+          <span class="snum">6</span>
+          <h3>Bake!</h3>
+          <p>Bake for 9 to 11 minutes, until the edges are golden. Let them cool a few minutes, then taste-test for science.</p>
+        </div>
+        <div class="step-widget"><div class="ws" id="w6"></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ HYPOTHESIS ============ -->
+  <section>
+    <span class="kicker">the big question</span>
+    <h2>My Hypothesis</h2>
+    <div class="card hyp">
+      <!-- EDIT THIS -->
+      <p><span class="label">What I think will happen:</span></p>
+      <p>I think letting the cookie dough <strong>rest in the fridge before baking</strong> makes a chewier cookie with deeper, richer flavor.</p>
+      <p>My prediction: dough chilled for <strong>24 hours</strong> beats dough chilled <strong>1 hour</strong>, which beats dough with <strong>no chill at all</strong>.</p>
+    </div>
+  </section>
+
+  <!-- ============ SETUP ============ -->
+  <section>
+    <span class="kicker">how I'll test it</span>
+    <h2>The Setup</h2>
+    <div class="card tape">
+      <p>I'm changing <strong>one thing only</strong>: how long the dough chills. Everything else stays exactly the same, so any difference is caused by the chilling and nothing else.</p>
+    </div>
+    <div class="batches">
+      <!-- EDIT THESE -->
+      <div class="batch control"><span class="pill">control</span><div class="num">A</div><h3>By the book</h3><p class="chill">0 min chill</p><small>Baked right after mixing. My baseline.</small></div>
+      <div class="batch"><div class="num">B</div><h3>Short rest</h3><p class="chill">1 hour chill</p><small>Dough rests in the fridge for one hour.</small></div>
+      <div class="batch"><div class="num">C</div><h3>Long rest</h3><p class="chill">24 hour chill</p><small>Dough rests in the fridge a whole day.</small></div>
+    </div>
+    <p class="note">same dough · same oven temp · same bake time · same scoops · same tray</p>
+  </section>
+
+  <!-- ============ MEASUREMENTS ============ -->
+  <section>
+    <span class="kicker">being precise</span>
+    <h2>What I'm Measuring</h2>
+    <div class="card">
+      <p>For every batch, I'll record these the exact same way:</p>
+      <ul class="measure-list">
+        <li><span class="dot"></span><span><b>Diameter / spread</b><small>with a ruler, in mm</small></span></li>
+        <li><span class="dot"></span><span><b>Thickness</b><small>with a ruler, in mm</small></span></li>
+        <li><span class="dot"></span><span><b>Edge crispiness</b><small>taste test, 1 to 5</small></span></li>
+        <li><span class="dot"></span><span><b>Center chewiness</b><small>taste test, 1 to 5</small></span></li>
+        <li><span class="dot"></span><span><b>Golden-ness</b><small>photo + 1 to 5</small></span></li>
+        <li><span class="dot"></span><span><b>Overall taste</b><small>blind test with my family, 1 to 10</small></span></li>
+      </ul>
+      <p class="tools"><b>Also written down each time:</b> oven temperature, bake time, room temperature, room humidity, and the weight of each dough ball in grams.</p>
+      <p class="tools"><b>Tools:</b> kitchen scale · oven thermometer · ruler · timer · humidity reader</p>
+    </div>
+  </section>
+
+  <!-- ============ TABLE ============ -->
+  <section>
+    <span class="kicker">my data log</span>
+    <h2>Results Table</h2>
+    <div class="card" style="padding:16px;">
+      <p style="margin-bottom:14px;">I'll fill this in after I bake all three batches.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Batch</th><th>Chill</th><th>Diameter</th><th>Thickness</th><th>Edge</th><th>Chew</th><th>Taste</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>0 min</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td></tr>
+            <tr><td>B</td><td>1 hr</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td></tr>
+            <tr><td>C</td><td>24 hr</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td><td class="empty">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section>
+    <div class="card results">
+      <h2>The Results</h2>
+      <p class="soon">coming soon!</p>
+      <p>This week we're buying the ingredients and the tools. Then I'll bake all three batches, log my data above, and update this page with what I found out (and which cookie won).</p>
+    </div>
+  </section>
+
+  <footer>
+    <span class="big">and yes, we eat all the evidence at the end</span>
+    Experiment #1 · The Perfect Chocolate Chip Cookie
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // each widget is its own little independent thing
+  var STEPS = {
+    w1:{ type:'collect', items:[
+      {e:'🧈',n:'butter'},{e:'🥄',n:'sugar'},{e:'🥄',n:'brown sugar'},{e:'🥚',n:'eggs'},
+      {e:'🫙',n:'vanilla'},{e:'🌾',n:'flour'},{e:'📦',n:'baking soda'},{e:'🧂',n:'salt'},{e:'🍫',n:'chips'} ] },
+    w2:{ type:'mix', label:'wet', taps:2, mixColor:'#f3df9e',
+      items:[{e:'🧈',n:'butter'},{e:'🥄',n:'sugar'},{e:'🥄',n:'brown sugar'},{e:'🥚',n:'eggs'},{e:'🫙',n:'vanilla'}] },
+    w3:{ type:'mix', label:'dry', taps:2, mixColor:'#f4ead4',
+      items:[{e:'🌾',n:'flour'},{e:'📦',n:'baking soda'},{e:'🧂',n:'salt'}] },
+    w4:{ type:'mix', label:'dough', taps:2, mixColor:'#dcc08a', prefill:true,
+      items:[{bowl:true,n:'dry'},{e:'🍫',n:'chips'}] },
+    w5:{ type:'scoop', taps:3, items:[{bowl:true,doughy:true,n:'dough'}] },
+    w6:{ type:'bake', taps:3, items:[{dough:true,n:'dough'}] }
+  };
+
+  function div(c){ var d=document.createElement('div'); d.className=c; return d; }
+
+  function chipEl(item, tappable){
+    var d=document.createElement('div');
+    d.className='chip-item'+(tappable?' tap':'');
+    d.innerHTML='<span class="emoji">'+(item.e||'🥣')+'</span><span class="nm">'+item.n+'</span>';
+    return d;
+  }
+  function bowlEl(o){
+    o=o||{};
+    var b=document.createElement('div');
+    b.className='bowl'+(o.item?' item':'');
+    b.innerHTML='<div class="rim"></div><div class="body"><div class="contents"></div><div class="chips-in"></div></div>'+(o.label?'<div class="blabel">'+o.label+'</div>':'');
+    return b;
+  }
+  function trayEl(){ var t=document.createElement('div'); t.className='tray'; t.innerHTML='<div class="sheet"></div><div class="paper"></div><div class="blabel">tray</div>'; return t; }
+  function doughEl(){ var d=document.createElement('div'); d.className='dough'; d.innerHTML='<span class="chip c1"></span><span class="chip c2"></span><span class="chip c3"></span><span class="chip c4"></span><span class="chip c5"></span><span class="chip c6"></span>'; return d; }
+  function ovenEl(){ var o=document.createElement('div'); o.className='oven'; o.innerHTML='<div class="steam"><span></span><span></span><span></span></div><div class="panel"><span class="knob"></span><span class="knob"></span></div><div class="handle"></div><div class="oven-window"><div class="glow"></div><div class="heatlines"><span></span><span></span><span></span></div></div><div class="ovlabel">oven</div>'; return o; }
+
+  function isOver(clone, target){
+    var r1=clone.getBoundingClientRect(), r2=target.getBoundingClientRect();
+    var cx=r1.left+r1.width/2, cy=r1.top+r1.height/2;
+    return cx>r2.left && cx<r2.right && cy>r2.top && cy<r2.bottom;
+  }
+  function attachDrag(el, getTarget, onDropIn){
+    var clone=null, sx=0, sy=0, ox=0, oy=0;
+    el.addEventListener('pointerdown', function(e){
+      e.preventDefault();
+      var r=el.getBoundingClientRect();
+      ox=r.left; oy=r.top; sx=e.clientX; sy=e.clientY;
+      clone=el.cloneNode(true); clone.classList.add('dragging');
+      clone.style.position='fixed'; clone.style.left=r.left+'px'; clone.style.top=r.top+'px';
+      clone.style.width=r.width+'px'; clone.style.height=r.height+'px';
+      clone.style.margin='0'; clone.style.zIndex='9999'; clone.style.pointerEvents='none';
+      document.body.appendChild(clone);
+      el.style.opacity='.3';
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    });
+    el.addEventListener('pointermove', function(e){
+      if(!clone) return;
+      clone.style.left=(ox+e.clientX-sx)+'px'; clone.style.top=(oy+e.clientY-sy)+'px';
+      var t=getTarget();
+      if(t){ if(isOver(clone,t)) t.classList.add('drop-ready'); else t.classList.remove('drop-ready'); }
+    });
+    function release(){
+      if(!clone) return;
+      var t=getTarget(); var over=t && isOver(clone,t);
+      if(clone.parentNode) clone.parentNode.removeChild(clone); clone=null;
+      if(t) t.classList.remove('drop-ready');
+      if(over){ onDropIn(el); } else { el.style.opacity=''; }
+    }
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+  }
+  function consume(el){
+    el.style.pointerEvents='none';
+    el.style.transition='transform .3s ease, opacity .3s ease';
+    el.style.transform='scale(.2)'; el.style.opacity='0';
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },320);
+  }
+  function wobble(el){ el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble'); }
+  function addChips(chipsIn){ chipsIn.style.height='18px'; for(var i=0;i<4;i++){ var c=document.createElement('i'); c.style.left=(10+Math.random()*70)+'%'; c.style.top=(Math.random()*55)+'%'; chipsIn.appendChild(c); } }
+  function addBlob(tray,n,total){ var b=div('blob'); var span=64,start=16; b.style.left=(total>1? start+(span/(total-1))*(n-1):48)+'%'; tray.appendChild(b); }
+  function confetti(anchor){
+    var rect=anchor.getBoundingClientRect();
+    for(var i=0;i<12;i++){
+      var c=document.createElement('div'); var s=6+Math.random()*6;
+      c.style.cssText='position:fixed;z-index:9999;pointer-events:none;width:'+s+'px;height:'+(s*0.85)+'px;background:radial-gradient(circle at 35% 30%,#5a3318,#2e1809);border-radius:46% 54% 50% 50%;left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top+12)+'px;';
+      document.body.appendChild(c);
+      var ang=(Math.random()*Math.PI)-Math.PI/2, dist=70+Math.random()*100;
+      var dx=Math.cos(ang)*dist*(Math.random()<.5?-1:1), dy=-Math.abs(Math.sin(ang)*dist)-30, rot=Math.random()*720-360;
+      c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+dx+'px,'+(dy+180)+'px) rotate('+rot+'deg)',opacity:0}],{duration:1000+Math.random()*500,easing:'cubic-bezier(.2,.6,.4,1)'});
+      (function(node){ setTimeout(function(){ node.remove(); },1600); })(c);
+    }
+  }
+
+  function buildWidget(ws, cfg){
+    ws.innerHTML='';
+    var hint=div('w-hint'), items=div('w-items'), targetArea=div('w-target'), msg=div('w-msg');
+    msg.innerHTML='<button class="w-again">↺ again</button>';
+    ws.appendChild(hint); ws.appendChild(items); ws.appendChild(targetArea); ws.appendChild(msg);
+    msg.querySelector('.w-again').addEventListener('click', function(){ buildWidget(ws,cfg); });
+
+    if(cfg.type==='collect') buildCollect(cfg, items, hint, msg);
+    else buildDragTap(cfg, items, targetArea, hint, msg);
+  }
+
+  function buildCollect(cfg, items, hint, msg){
+    hint.textContent='tap to collect';
+    var remaining=cfg.items.length;
+    cfg.items.forEach(function(it){
+      var c=chipEl(it,true);
+      c.addEventListener('click', function(){
+        if(c.classList.contains('collected')) return;
+        c.classList.add('collected'); remaining--;
+        if(remaining===0){ hint.textContent='got it all!'; msg.classList.add('show'); }
+      });
+      items.appendChild(c);
+    });
+  }
+
+  function buildDragTap(cfg, items, targetArea, hint, msg){
+    var target, win;
+    if(cfg.type==='mix'){
+      target=bowlEl({label:cfg.label});
+      if(cfg.prefill){ var ct=target.querySelector('.contents'); ct.style.height='12px'; ct.style.background='#f3df9e'; }
+      targetArea.appendChild(target); win=target; hint.textContent='drag them in';
+    } else if(cfg.type==='scoop'){
+      target=trayEl(); targetArea.appendChild(target); win=target; hint.textContent='drag the bowl over';
+    } else if(cfg.type==='bake'){
+      target=ovenEl(); targetArea.appendChild(target); win=target.querySelector('.oven-window'); hint.textContent='drag it in';
+    }
+
+    var total=cfg.items.length, inCount=0, itemsDone=false, taps=0;
+    var contents = cfg.type==='mix'? target.querySelector('.contents'):null;
+    var chipsIn = cfg.type==='mix'? target.querySelector('.chips-in'):null;
+    var fillH = cfg.prefill?12:3;
+
+    cfg.items.forEach(function(it){
+      var node;
+      if(it.bowl){ node=bowlEl({item:true}); if(it.doughy){ var c=node.querySelector('.contents'); c.style.height='12px'; c.style.background='#dcc08a'; } }
+      else if(it.dough){ node=doughEl(); }
+      else { node=chipEl(it,false); }
+
+      attachDrag(node, function(){ return win; }, function(dropped){
+        if(cfg.type==='mix'){
+          if(it.e==='🍫'){ addChips(chipsIn); } else { fillH=Math.min(fillH+5,24); contents.style.height=fillH+'px'; }
+          wobble(target);
+        } else if(cfg.type==='bake'){
+          var ck=doughEl(); ck.classList.add('in-oven'); win.appendChild(ck); win._cookie=ck;
+        }
+        consume(dropped); inCount++;
+        if(inCount>=total){
+          itemsDone=true;
+          hint.textContent = cfg.type==='mix' ? 'now tap to mix!' : (cfg.type==='scoop' ? 'now tap to scoop!' : 'now tap to bake!');
+        }
+      });
+      items.appendChild(node);
+    });
+
+    target.addEventListener('click', function(){
+      if(!itemsDone || taps>=cfg.taps) return;
+      taps++;
+      if(cfg.type==='mix'){
+        wobble(target);
+        if(taps>=cfg.taps){ contents.style.background=cfg.mixColor; finish('mixed!'); }
+      } else if(cfg.type==='scoop'){
+        addBlob(target, taps, cfg.taps);
+        if(taps>=cfg.taps) finish('scooped!');
+      } else if(cfg.type==='bake'){
+        target.classList.remove('heat-1','heat-2','heat-3'); target.classList.add('heat-'+taps,'heating');
+        var ck=win._cookie; if(ck){ ck.classList.remove('bake-1','bake-2','bake-3'); ck.classList.add('bake-'+taps); }
+        if(taps>=cfg.taps){ target.classList.add('done'); target.classList.remove('heating'); confetti(target); finish('all baked!'); }
+      }
+    });
+
+    function finish(txt){ hint.textContent=txt; msg.classList.add('show'); }
+  }
+
+  Object.keys(STEPS).forEach(function(id){
+    var ws=document.getElementById(id);
+    if(ws) buildWidget(ws, STEPS[id]);
+  });
+})();
+</script>
+</body>
+</html>
